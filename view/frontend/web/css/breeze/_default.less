@@ -1,0 +1,158 @@
+//
+//  Free Shipping Goal Bar - Breeze styles
+//  ______________________________________________
+//
+//  Breeze picks this file up automatically - it is one of the theme's CSS entry points
+//  (see breezefront.com/docs/styles), so no layout XML declares it.
+//
+//  Deliberately self-contained. Every value below is either a plain unit or a CSS custom
+//  property with a literal fallback, so the file compiles under ANY Breeze theme - including
+//  one that is not built on breeze-blank and therefore has none of Breeze's LESS variables or
+//  mixins. Referencing @theme__brand-color or .breeze-text-sm() directly would break the whole
+//  theme stylesheet on such a setup, because LESS fails hard on an unknown name.
+//
+//  Where the theme does define Breeze's standard tokens, the bar picks them up at runtime and
+//  follows the storefront palette - light and dark mode included, since Breeze redefines those
+//  properties per scheme. The literal after each token is only the fallback.
+//
+//  Styles are split across the two CSS guards Breeze requires - anything affecting dimensions
+//  or position is critical and ships inline, the rest is deferred.
+
+//  RGB triplets, used as the fallback inside rgba(var(...)).
+@freeshipping-goal-bar__accent-rgb: 25, 121, 195;
+@freeshipping-goal-bar__surface-rgb: 243, 244, 246;
+@freeshipping-goal-bar__ink-rgb: 33, 37, 41;
+@freeshipping-goal-bar__paper-rgb: 255, 255, 255;
+@freeshipping-goal-bar__success-rgb: 21, 128, 61;
+@freeshipping-goal-bar__success-surface-rgb: 240, 253, 244;
+
+@freeshipping-goal-bar__background: ~'rgba(var(--muted-bg, @{freeshipping-goal-bar__surface-rgb}), 1)';
+@freeshipping-goal-bar__border-color: ~'rgba(var(--base-color, @{freeshipping-goal-bar__ink-rgb}), .12)';
+@freeshipping-goal-bar__muted-color: ~'rgba(var(--base-color, @{freeshipping-goal-bar__ink-rgb}), .6)';
+@freeshipping-goal-bar__accent-color: ~'rgba(var(--brand-color, @{freeshipping-goal-bar__accent-rgb}), 1)';
+//  The lighter end of the gradient is the same hue at lower alpha, so it stays monochrome
+//  whatever the theme's brand colour is. lighten() cannot be used - the value is a CSS var().
+@freeshipping-goal-bar__accent-color-soft: ~'rgba(var(--brand-color, @{freeshipping-goal-bar__accent-rgb}), .55)';
+@freeshipping-goal-bar__track-background: ~'rgba(var(--base-bg, @{freeshipping-goal-bar__paper-rgb}), 1)';
+@freeshipping-goal-bar-reached__background: ~'rgba(var(--success-bg, @{freeshipping-goal-bar__success-surface-rgb}), 1)';
+@freeshipping-goal-bar-reached__border-color: ~'rgba(var(--success-color, @{freeshipping-goal-bar__success-rgb}), .3)';
+@freeshipping-goal-bar-reached__color: ~'rgba(var(--success-color, @{freeshipping-goal-bar__success-rgb}), 1)';
+@freeshipping-goal-bar-reached__color-soft: ~'rgba(var(--success-color, @{freeshipping-goal-bar__success-rgb}), .55)';
+
+@freeshipping-goal-bar__border-radius: .375rem;
+@freeshipping-goal-bar__track-height: .625rem;
+
+& when (@critical) {
+    .freeshipping-goal-bar {
+        box-sizing: border-box;
+        margin-bottom: 1.25rem;
+        padding: 1rem 1.25rem;
+        width: 100%;
+    }
+
+    //  Breeze's cart page is a wrapping flex container that pulls the item form ahead of
+    //  everything else (order: -2), which would drop the bar below the item table. Ordering it
+    //  first keeps the bar where Luma shows it - above the cart contents.
+    //
+    //  The rule has to sit on the wrapper, not on the bar: the bar is rendered by a Knockout
+    //  component inside `.freeshipping-goal-bar-wrapper`, and it is that wrapper - not the bar -
+    //  which is the flex item `order` applies to.
+    .cart-container .freeshipping-goal-bar-wrapper {
+        flex-basis: 100%;
+        order: -3;
+        width: 100%;
+    }
+
+    .freeshipping-goal-bar-message {
+        margin: 0;
+        text-align: center;
+    }
+
+    .freeshipping-goal-bar-amount {
+        white-space: nowrap;
+    }
+
+    .freeshipping-goal-bar-scale {
+        display: flex;
+        justify-content: space-between;
+        margin-top: .375rem;
+    }
+
+    .freeshipping-goal-bar-limit {
+        font-size: .875rem;
+        line-height: 1.25rem;
+        white-space: nowrap;
+    }
+
+    .freeshipping-goal-bar-track {
+        height: @freeshipping-goal-bar__track-height;
+        margin-top: .75rem;
+        overflow: hidden;
+        width: 100%;
+    }
+
+    .freeshipping-goal-bar-fill {
+        height: 100%;
+        min-width: .25rem;
+    }
+
+    .minicart-wrapper {
+        .freeshipping-goal-bar {
+            margin-bottom: .75rem;
+            padding: .75rem 1rem;
+        }
+
+        .freeshipping-goal-bar-track {
+            margin-top: .625rem;
+        }
+    }
+}
+
+& when not (@critical) {
+    .freeshipping-goal-bar {
+        background: @freeshipping-goal-bar__background;
+        border: 1px solid @freeshipping-goal-bar__border-color;
+        border-radius: @freeshipping-goal-bar__border-radius;
+    }
+
+    .freeshipping-goal-bar-reached {
+        background: @freeshipping-goal-bar-reached__background;
+        border-color: @freeshipping-goal-bar-reached__border-color;
+        color: @freeshipping-goal-bar-reached__color;
+    }
+
+    .freeshipping-goal-bar-amount {
+        color: @freeshipping-goal-bar__accent-color;
+        font-weight: 700;
+    }
+
+    .freeshipping-goal-bar-reached .freeshipping-goal-bar-message {
+        font-weight: 600;
+    }
+
+    .freeshipping-goal-bar-reached .freeshipping-goal-bar-message:before {
+        content: '\2713';
+        margin-right: .25rem;
+    }
+
+    .freeshipping-goal-bar-limit {
+        color: @freeshipping-goal-bar__muted-color;
+    }
+
+    .freeshipping-goal-bar-track {
+        background: @freeshipping-goal-bar__track-background;
+        border-radius: @freeshipping-goal-bar__track-height;
+    }
+
+    .freeshipping-goal-bar-fill {
+        background-color: @freeshipping-goal-bar__accent-color;
+        background-image: linear-gradient(90deg, @freeshipping-goal-bar__accent-color 0%, @freeshipping-goal-bar__accent-color-soft 100%);
+        border-radius: @freeshipping-goal-bar__track-height;
+        transition: width .5s ease;
+    }
+
+    .freeshipping-goal-bar-reached .freeshipping-goal-bar-fill {
+        background-color: @freeshipping-goal-bar-reached__color;
+        background-image: linear-gradient(90deg, @freeshipping-goal-bar-reached__color 0%, @freeshipping-goal-bar-reached__color-soft 100%);
+    }
+}
